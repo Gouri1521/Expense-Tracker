@@ -1,0 +1,33 @@
+@model ExpenseDetailsViewModel
+@{
+    ViewData["Title"] = "Expense details";
+}
+<div class="page-header compact-header">
+    <div><p class="eyebrow">EXPENSE DETAILS</p><h1>@Model.Title</h1><p class="text-secondary mb-0">Recorded on @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</p></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-light" asp-action="Index">Back</a>
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+    </div>
+</div>
+
+<section class="content-card details-card">
+    <div class="detail-amount">₹@Model.Amount.ToString("N2")</div>
+    <div class="row g-4 mt-1">
+        <div class="col-sm-6 col-lg-3"><span class="detail-label">Date</span><strong>@Model.ExpenseDate.ToString("dd MMMM yyyy")</strong></div>
+        <div class="col-sm-6 col-lg-3"><span class="detail-label">Category</span><strong>@Model.CategoryName</strong></div>
+        <div class="col-sm-6 col-lg-3"><span class="detail-label">Payment method</span><strong>@Model.PaymentMethod</strong></div>
+        <div class="col-sm-6 col-lg-3"><span class="detail-label">Last updated</span><strong>@Model.UpdatedAt.ToLocalTime().ToString("dd MMM yyyy")</strong></div>
+        <div class="col-12">
+            <span class="detail-label">Description</span>
+            <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)</p>
+        </div>
+    </div>
+    <div class="form-actions justify-content-between">
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+              data-confirm="Delete “@Model.Title”? This action cannot be undone.">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-outline-danger" type="submit">Delete expense</button>
+        </form>
+        <a class="btn btn-light" asp-action="Index">Return to list</a>
+    </div>
+</section>

@@ -1,0 +1,58 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1>System overview</h1>
+        <p class="text-secondary mb-0">Account and usage statistics without exposing private expense details.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="AdminUsers" asp-action="Create">+ Add user</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl">
+        <div class="metric-card accent-primary"><span class="metric-label">Total users</span><strong>@Model.TotalUsers</strong><small>Registered accounts</small></div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="metric-card accent-teal"><span class="metric-label">Active users</span><strong>@Model.ActiveUsers</strong><small>Can sign in</small></div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="metric-card accent-orange"><span class="metric-label">Inactive users</span><strong>@Model.InactiveUsers</strong><small>Sign-in blocked</small></div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="metric-card accent-violet"><span class="metric-label">Expenses</span><strong>@Model.TotalExpenses</strong><small>Records stored</small></div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="metric-card accent-slate"><span class="metric-label">Categories</span><strong>@Model.TotalCategories</strong><small>Configured types</small></div>
+    </div>
+</div>
+
+<section class="content-card">
+    <div class="card-heading">
+        <div><h2>Recently added users</h2><p>Newest registered accounts</p></div>
+        <a asp-controller="AdminUsers" asp-action="Index">Manage users</a>
+    </div>
+    @if (Model.RecentUsers.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle mb-0">
+                <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var user in Model.RecentUsers)
+                {
+                    <tr>
+                        <td><div class="table-title">@user.FullName</div><small class="text-secondary">@user.Email</small></td>
+                        <td><span class="badge-soft">@user.Role</span></td>
+                        <td><span class="status-dot @(user.IsActive ? "active" : "inactive")"></span>@(user.IsActive ? "Active" : "Inactive")</td>
+                        <td>@user.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td class="text-end"><a class="btn btn-light btn-sm" asp-controller="AdminUsers" asp-action="Edit" asp-route-id="@user.Id">Edit</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

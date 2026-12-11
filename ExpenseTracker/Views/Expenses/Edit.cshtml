@@ -1,0 +1,18 @@
+@model ExpenseFormViewModel
+@{
+    ViewData["Title"] = "Edit expense";
+}
+<div class="page-header compact-header">
+    <div><p class="eyebrow">UPDATE RECORD</p><h1>Edit expense</h1><p class="text-secondary mb-0">Change the details and save your updates.</p></div>
+</div>
+<section class="content-card form-card">
+    <form asp-action="Edit" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <partial name="_Form" model="Model" />
+        <div class="form-actions">
+            <a class="btn btn-light" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save changes</button>
+        </div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

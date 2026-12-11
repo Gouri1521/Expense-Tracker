@@ -1,0 +1,50 @@
+@model ExpenseFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input asp-for="Id" type="hidden" />
+<input asp-for="Version" type="hidden" />
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" placeholder="e.g., Weekly groceries" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Amount" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">₹</span>
+            <input asp-for="Amount" class="form-control" min="0.01" max="999999999999.99" step="0.01" />
+        </div>
+        <span asp-validation-for="Amount" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ExpenseDate" class="form-label"></label>
+        <input asp-for="ExpenseDate" class="form-control" type="date"
+               min="2000-01-01" max="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="ExpenseDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+            <option value="">Choose category</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="PaymentMethod" class="form-label"></label>
+        <select asp-for="PaymentMethod" asp-items="Model.PaymentMethods" class="form-select">
+            <option value="">Choose payment method</option>
+        </select>
+        <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"
+                  placeholder="Optional note about this expense"></textarea>
+        <div class="d-flex justify-content-between">
+            <span asp-validation-for="Description" class="text-danger small"></span>
+            <small class="text-secondary">Maximum 500 characters</small>
+        </div>
+    </div>
+</div>

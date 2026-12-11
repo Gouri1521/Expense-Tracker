@@ -1,0 +1,22 @@
+## .NET build outputs
+bin/
+obj/
+TestResults/
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+
+## JetBrains Rider
+.idea/
+*.sln.iml
+
+## Local settings and secrets
+appsettings.Local.json
+*.pfx
+*.snk
+
+## OS files
+.DS_Store
+Thumbs.db

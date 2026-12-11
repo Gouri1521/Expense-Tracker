@@ -1,0 +1,42 @@
+@model IReadOnlyList<CategoryListItemViewModel>
+@{
+    ViewData["Title"] = "Category management";
+}
+<div class="page-header">
+    <div><p class="eyebrow">ADMINISTRATION</p><h1>Expense categories</h1><p class="text-secondary mb-0">Maintain the predefined categories available to users.</p></div>
+    <a class="btn btn-primary" asp-action="Create">+ Add category</a>
+</div>
+<section class="content-card">
+    <div class="card-heading"><div><h2>@Model.Count categor@(Model.Count == 1 ? "y" : "ies")</h2><p>Used categories can be deactivated but not deleted</p></div></div>
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead><tr><th>Category</th><th>Description</th><th>Usage</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            @foreach (var category in Model)
+            {
+                <tr>
+                    <td class="table-title">@category.Name</td>
+                    <td class="text-secondary">@(category.Description ?? "—")</td>
+                    <td>@category.ExpenseCount expense@(category.ExpenseCount == 1 ? "" : "s")</td>
+                    <td><span class="status-dot @(category.IsActive ? "active" : "inactive")"></span>@(category.IsActive ? "Active" : "Inactive")</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a class="btn btn-light btn-sm" asp-action="Edit" asp-route-id="@category.Id">Edit</a>
+                            <form asp-action="ToggleActive" asp-route-id="@category.Id" method="post"
+                                  data-confirm="@(category.IsActive ? $"Deactivate {category.Name}? It will no longer be available for new expenses." : $"Activate {category.Name}?")">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-outline-secondary btn-sm" type="submit">@(category.IsActive ? "Deactivate" : "Activate")</button>
+                            </form>
+                            <form asp-action="Delete" asp-route-id="@category.Id" method="post"
+                                  data-confirm="Delete the category “@category.Name”?">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-outline-danger btn-sm" type="submit" disabled="@(category.ExpenseCount > 0)">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

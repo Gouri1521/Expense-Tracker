@@ -1,0 +1,170 @@
+@model UserDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var maxCategory = Model.CategorySummary.Count > 0 ? Model.CategorySummary.Max(x => x.Total) : 0;
+    var maxMonth = Model.MonthlySummary.Count > 0 ? Model.MonthlySummary.Max(x => x.Total) : 0;
+    var budgetState = Model.RemainingBudget < 0 ? "danger" : Model.BudgetUsagePercentage >= 80 ? "warning" : "primary";
+}
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">@DateTime.Today.ToString("dddd, dd MMMM yyyy").ToUpperInvariant()</p>
+        <h1>Hello, @Model.FullName.Split(' ')[0]</h1>
+        <p class="text-secondary mb-0">Here is your spending overview.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Expenses" asp-action="Create">+ Add expense</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="metric-card accent-primary">
+            <span class="metric-label">This month</span>
+            <strong>₹@Model.CurrentMonthTotal.ToString("N2")</strong>
+            <small>@Model.ExpenseCount total records</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="metric-card accent-teal">
+            <span class="metric-label">Spent today</span>
+            <strong>₹@Model.TodayTotal.ToString("N2")</strong>
+            <small>@DateTime.Today.ToString("dd MMM yyyy")</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="metric-card accent-violet">
+            <span class="metric-label">Monthly budget</span>
+            <strong>@(Model.MonthlyBudget.HasValue ? $"₹{Model.MonthlyBudget.Value:N2}" : "Not set")</strong>
+            <small><a asp-controller="Budget" asp-action="Index">Manage budget</a></small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="metric-card accent-orange">
+            <span class="metric-label">Top category</span>
+            <strong class="text-truncate">@(Model.HighestCategory ?? "No data")</strong>
+            <small>Current month</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <section class="content-card h-100">
+            <div class="card-heading">
+                <div>
+                    <h2>Budget health</h2>
+                    <p>Current month progress</p>
+                </div>
+            </div>
+            @if (Model.MonthlyBudget.HasValue)
+            {
+                <div class="d-flex justify-content-between align-items-end mb-2">
+                    <div>
+                        <span class="text-secondary small">Remaining</span>
+                        <div class="fs-3 fw-bold @(Model.RemainingBudget < 0 ? "text-danger" : "")">
+                            ₹@Model.RemainingBudget!.Value.ToString("N2")
+                        </div>
+                    </div>
+                    <strong>@Model.BudgetUsagePercentage.ToString("N0")%</strong>
+                </div>
+                <div class="progress budget-progress mb-3" role="progressbar"
+                     aria-label="Budget usage" aria-valuenow="@Model.BudgetUsagePercentage"
+                     aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-@budgetState" style="width: @Model.BudgetUsagePercentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                </div>
+                @if (Model.RemainingBudget <= 0)
+                {
+                    <div class="alert alert-danger mb-0">You have reached or exceeded this month's budget.</div>
+                }
+                else if (Model.BudgetUsagePercentage >= 80)
+                {
+                    <div class="alert alert-warning mb-0">You are nearing this month's budget limit.</div>
+                }
+            }
+            else
+            {
+                <div class="empty-state compact">
+                    <div class="empty-icon">◎</div>
+                    <p>Set a monthly budget to track your progress.</p>
+                    <a class="btn btn-outline-primary btn-sm" asp-controller="Budget" asp-action="Index">Set budget</a>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-7">
+        <section class="content-card h-100">
+            <div class="card-heading">
+                <div><h2>Six-month trend</h2><p>Monthly spending totals</p></div>
+            </div>
+            <div class="bar-list">
+                @foreach (var item in Model.MonthlySummary)
+                {
+                    var width = maxMonth > 0 ? item.Total / maxMonth * 100 : 0;
+                    <div class="bar-row">
+                        <span>@item.Label</span>
+                        <div class="bar-track"><div class="bar-fill" style="width:@width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+                        <strong>₹@item.Total.ToString("N0")</strong>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <section class="content-card h-100">
+            <div class="card-heading">
+                <div><h2>By category</h2><p>Current month</p></div>
+            </div>
+            @if (Model.CategorySummary.Count > 0)
+            {
+                <div class="bar-list">
+                    @foreach (var item in Model.CategorySummary)
+                    {
+                        var width = maxCategory > 0 ? item.Total / maxCategory * 100 : 0;
+                        <div class="bar-row">
+                            <span>@item.Label</span>
+                            <div class="bar-track"><div class="bar-fill teal" style="width:@width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+                            <strong>₹@item.Total.ToString("N0")</strong>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state compact"><p>No expenses this month.</p></div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-7">
+        <section class="content-card">
+            <div class="card-heading">
+                <div><h2>Recent expenses</h2><p>Your five latest records</p></div>
+                <a asp-controller="Expenses" asp-action="Index">View all</a>
+            </div>
+            @if (Model.RecentExpenses.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table app-table align-middle mb-0">
+                        <thead><tr><th>Expense</th><th>Category</th><th>Date</th><th class="text-end">Amount</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in Model.RecentExpenses)
+                        {
+                            <tr>
+                                <td><a asp-controller="Expenses" asp-action="Details" asp-route-id="@item.Id" class="table-title">@item.Title</a></td>
+                                <td><span class="badge-soft">@item.CategoryName</span></td>
+                                <td>@item.ExpenseDate.ToString("dd MMM yyyy")</td>
+                                <td class="text-end fw-semibold">₹@item.Amount.ToString("N2")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state compact"><p>No expenses yet.</p></div>
+            }
+        </section>
+    </div>
+</div>

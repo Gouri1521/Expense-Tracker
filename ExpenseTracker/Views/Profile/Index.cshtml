@@ -1,0 +1,42 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+}
+<div class="page-header compact-header">
+    <div><p class="eyebrow">YOUR ACCOUNT</p><h1>Profile</h1><p class="text-secondary mb-0">Keep your basic account details up to date.</p></div>
+    <a class="btn btn-light" asp-action="ChangePassword">Change password</a>
+</div>
+<section class="content-card form-card">
+    <form asp-action="Index" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <input asp-for="Version" type="hidden" />
+        <input asp-for="Role" type="hidden" />
+        <input asp-for="CreatedAt" type="hidden" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" autocomplete="name" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <span class="detail-label">Role</span>
+                <strong class="d-block"><span class="badge-soft">@Model.Role</span></strong>
+            </div>
+            <div class="col-md-6">
+                <span class="detail-label">Member since</span>
+                <strong class="d-block">@Model.CreatedAt.ToLocalTime().ToString("dd MMMM yyyy")</strong>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-light" asp-controller="Home" asp-action="Index">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save profile</button>
+        </div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
